@@ -1,0 +1,70 @@
+name: Android build
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: python3 -m unittest discover -s tests -v
+      - run: node --check android/app/src/main/assets/app.js
+      - name: Build debug APK for testing
+        working-directory: android
+        run: gradle --no-daemon :app:assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Campanario-Mobile-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Sign release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          CAMPANARIO_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          CAMPANARIO_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          CAMPANARIO_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        working-directory: android
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE_B64"
+          export CAMPANARIO_KEYSTORE="$RUNNER_TEMP/campanario.jks"
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$CAMPANARIO_KEYSTORE"
+          trap 'rm -f "$CAMPANARIO_KEYSTORE"' EXIT
+          VERSION=${GITHUB_REF_NAME#v}
+          grep -F "versionName '$VERSION'" app/build.gradle
+          gradle --no-daemon :app:assembleRelease
+          mkdir -p dist
+          cp app/build/outputs/apk/release/app-release.apk dist/Campanario-Mobile.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose dist/Campanario-Mobile.apk
+      - uses: actions/upload-artifact@v4
+        if: startsWith(github.ref, 'refs/tags/v')
+        with:
+          name: signed-release
+          path: android/dist/Campanario-Mobile.apk
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: signed-release
+      - name: Publish signed release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" Campanario-Mobile.apk --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes

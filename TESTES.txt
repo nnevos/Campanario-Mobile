@@ -1,0 +1,37 @@
+test_assets (test_bridge.Tests.test_assets) ... [bridge] GET /
+[bridge] GET /style.css
+[bridge] GET /app.js
+ok
+test_auth (test_bridge.Tests.test_auth) ... [bridge] GET /api/v1/health
+ok
+test_bad_persona (test_bridge.Tests.test_bad_persona) ... [bridge] POST /api/v1/chat
+ok
+test_bad_role (test_bridge.Tests.test_bad_role) ... [bridge] POST /api/v1/chat
+ok
+test_busy (test_bridge.Tests.test_busy) ... [bridge] POST /api/v1/chat
+ok
+test_chat (test_bridge.Tests.test_chat) ... [bridge] POST /api/v1/chat
+ok
+test_chat_auth (test_bridge.Tests.test_chat_auth) ... [bridge] POST /api/v1/chat
+ok
+test_health (test_bridge.Tests.test_health) ... [bridge] GET /api/v1/health
+ok
+test_large (test_bridge.Tests.test_large) ... [bridge] POST /api/v1/chat
+ok
+test_no_ollama (test_bridge.Tests.test_no_ollama) ... [bridge] GET /api/v1/health
+[bridge] POST /api/v1/chat
+ok
+test_unknown (test_bridge.Tests.test_unknown) ... [bridge] GET /api/v1/exec
+ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 1.028s
+
+OK
+
+JavaScript: node --check PASS.
+Android manifest/resources: XML parse PASS.
+GitHub workflow: YAML parse PASS (not executed).
+Browser smoke: BLOCKED by environment Chromium policy, ERR_BLOCKED_BY_ADMINISTRATOR.
+Android APK: NOT BUILT; Android SDK/Gradle unavailable, downloads blocked by DNS.
+Real Ollama, GPS, Tailscale, GitHub releases and Android install/update: NOT TESTED.

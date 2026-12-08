@@ -1,0 +1,24 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'br.com.campanario.mobile'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'br.com.campanario.mobile'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '0.1.0'
+    }
+    signingConfigs {
+        release {
+            if (System.getenv('CAMPANARIO_KEYSTORE')) {
+                storeFile file(System.getenv('CAMPANARIO_KEYSTORE'))
+                storePassword System.getenv('CAMPANARIO_STORE_PASSWORD')
+                keyAlias System.getenv('CAMPANARIO_KEY_ALIAS')
+                keyPassword System.getenv('CAMPANARIO_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes { release { signingConfig signingConfigs.release; minifyEnabled false } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
