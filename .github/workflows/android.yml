@@ -17,13 +17,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
       - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
       - run: node --test tests/mobile/*.test.mjs
-      - run: gradle -p apps/mobile/android --no-daemon assembleDebug
+      - name: Check Java source syntax
+        run: java tools/CheckJavaSyntax.java apps/mobile/android/app/src/main/java
+      - run: gradle -p apps/mobile/android --no-daemon assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: Campanario-Mobile-debug

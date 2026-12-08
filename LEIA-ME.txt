@@ -1,0 +1,12 @@
+Campanario Mobile - reparo de build 0.9.1
+Extraia todo o ZIP. Abra PowerShell na pasta extraida e rode:
+powershell -NoProfile -ExecutionPolicy Bypass -File .\ATUALIZAR.ps1
+O script usa Git, clona main em uma pasta temporaria, verifica SHA256,
+copia apenas os 11 arquivos de reparo, faz commit e push normal (sem force),
+e confere os blobs no commit remoto. Pode solicitar login GitHub ou identidade Git.
+Apos PUBLICACAO VERIFICADA, inicie uma nova execucao Android build na main.
+Nao use Re-run jobs de execucoes antigas. Nenhum arquivo Desktop e modificado.
+Validacao local: 19/19 testes JS; sintaxe de 7 Java (javac parser, Java 17);
+YAML e 4 XML parseados. Sem SDK Android/Gradle: build APK nao validado.
+O script PowerShell nao foi executado contra o GitHub neste ambiente.
+O espelho Maven reduz dependencia do endpoint com 429, mas nao garante disponibilidade.

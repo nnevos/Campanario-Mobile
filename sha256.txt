@@ -1,0 +1,11 @@
+e3a50c36387451ecf9f804fc7ae098b6209da128cbcdc86eb5a953e727013e38  .github/workflows/android.yml
+e2b804a3661222c2daa64690df8b964325342884b33aaee2365bd0e333f44357  apps/mobile/android/settings.gradle
+7c586f7e942c9832f88f9803d085b06a1fe51ce4c0236c04b4e10a2838ab851a  apps/mobile/android/app/build.gradle
+2b50b51c55f9cb846d4932d169998af1bd1f42db261d0f70b84ac70605c4bc4d  tools/CheckJavaSyntax.java
+ee1839b3d3e345c3fe7539818752dac1728559230bb5579e3551a96606fee18c  apps/mobile/android/app/src/main/java/org/campanario/mobile/CompanionMapsClient.java
+acb28ce358623fff6606808ddc4eae8d2d59b11cf9a783f7d3c52106bb9178e3  apps/mobile/android/app/src/main/java/org/campanario/mobile/NativeNavigationActivity.java
+3e5ec791b562bfb1cb51e33a57db13366373f89bfb633327dad48c4b655db3d7  apps/mobile/android/app/src/main/java/org/campanario/mobile/NavigationForegroundService.java
+daee5084ad95dfce8369ffcf9d1576d65b652e1a1d92c099c1615486b69377fb  apps/mobile/android/app/src/main/java/org/campanario/mobile/MainActivity.java
+acc688cf833a2fda71eb2dd37b43acb1ed076f966c05c1fcf0012171d98099fe  apps/mobile/android/app/src/main/java/org/campanario/mobile/SecureStore.java
+f477340c687bdf06d52fe0b93b8b905fec670c6955839b4a8f7d2f72dbf3ac7c  apps/mobile/android/app/src/main/java/org/campanario/mobile/RouteGeometryView.java
+2948d7b08d70a70f71bad12a3bbac38062e08c7cfa4a2a2197a6e8b94abcd89c  apps/mobile/android/app/src/main/java/org/campanario/mobile/DesktopActivity.java
