@@ -3,11 +3,11 @@ android {
     namespace 'org.campanario.mobile'
     compileSdk 35
     defaultConfig {
-        applicationId 'org.campanario.mobile'
-        minSdk 26
-        targetSdk 35
+        applicationId = 'org.campanario.mobile'
+        minSdk = 26
+        targetSdk = 35
         versionCode = (System.getenv('ANDROID_VERSION_CODE') ?: '901').toInteger()
-        versionName '0.9.1'
+        versionName = '0.9.1'
     }
     signingConfigs {
         release {
