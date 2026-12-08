@@ -1,72 +1,27 @@
-# Campanário Mobile 0.1.0 — laboratório independente
+# Campanario Mobile 0.9.1 - candidato Android
 
-Primeiro protótipo para Android e navegador móvel. Não modifica o Campanário Desktop nem a implementação E. O computador executa o Ollama; o celular não instala um LLM. A ponte Python usa somente a biblioteca padrão. A interface é híbrida (Java + WebView com HTML/CSS/JS locais), não Jetpack Compose. Esta escolha reduz dependências e permite testar a mesma interface pelo navegador.
+Base: projeto Android original presente no ZIP Campanario Desktop 3.2.11. O Desktop nao foi modificado. O modo principal abre diretamente a interface responsiva do servidor escolhido; o CSS Dark Matter e os scripts originais sao servidos pelo proprio PC, sem duplicacao. O modo Field preserva o cliente Android original (notas, GPS, navegacao e pareamento). Os modos nao compartilham automaticamente credenciais. Nenhum modelo de IA e instalado no celular.
 
-## 1. Teste agora, sem instalar APK
+## Gerar APK
 
-1. Extraia o ZIP no Windows. Verifique `py -3 --version` (Python 3.10+) e `ollama list`. O modelo padrão é `gpt-oss:20b`.
-2. Execute `INICIAR_SERVIDOR.bat`. Mantenha a janela aberta. Será mostrado um token privado persistente, gerado na primeira execução. Não envie o token a ninguém. Ele fica em `server-bridge/token.local`, ignorado pelo Git.
-3. No PC, abra `http://127.0.0.1:8765/`. Vá em Ajustes, cole o token, teste a conexão e envie uma mensagem. O navegador local pode pedir permissão de localização, mas o GPS de PC não é um teste do Android.
-4. Instale [Tailscale](https://tailscale.com/download) no PC e no Android. Entre na mesma rede privada (tailnet). Ative MagicDNS e certificados HTTPS nas configurações administrativas do Tailscale se solicitado. Não use Funnel.
-5. No PowerShell do PC, aberto como administrador, execute `tailscale serve --bg http://127.0.0.1:8765`. Caso o comando não esteja no PATH, use `& 'C:\Program Files\Tailscale\tailscale.exe' serve --bg http://127.0.0.1:8765`. Siga instruções do Tailscale se ele pedir habilitação do Serve. Use `tailscale serve status` para ver a URL HTTPS. O nome de máquina e domínio reais serão diferentes em cada instalação.
-6. No celular, abra a URL HTTPS mostrada, com Tailscale conectado. Cole o token em Ajustes. Desligue o Wi-Fi e teste com dados móveis. Se não conectar, confira o estado do Tailscale, as permissões da tailnet, a URL e se o PC continua ligado. O servidor escuta apenas localhost, não o endereço público nem toda a LAN.
-7. A versão navegador pode ser adicionada à tela inicial pelo menu do navegador, mas não é uma PWA offline completa. A página não carrega se o PC estiver inacessível e ela não tiver sido mantida aberta.
+Nao ha APK neste pacote: o ambiente de preparacao nao tem Android SDK nem Gradle e nao resolve os servidores de download. O codigo Android novo nao foi compilado nem testado em aparelho. O workflow e um candidato a build.
 
-Para encerrar o acesso privado: `tailscale serve reset` (isso remove configurações Serve existentes nessa máquina; verifique antes se há outros serviços). Ctrl+C encerra a ponte. Não abra a porta 8765 no roteador, não exponha o Ollama e não use Funnel. O Tailscale depende de serviço externo para coordenação/retransmissão em alguns casos; não equivale a uma infraestrutura 100% independente.
+1. Extraia o ZIP e envie o conteudo da pasta para um repositorio GitHub separado, preferencialmente privado durante os testes. Inclua a pasta oculta `.github`. Nao envie tokens, chaves, dados pessoais ou o Desktop inteiro.
+2. Actions > Android build > Run workflow. Quando concluir com sucesso, abra Artifacts > Campanario-Mobile-debug e extraia app-debug.apk. Instale no Android. A assinatura debug pode mudar entre builds, portanto nao use esse canal para atualizacoes permanentes.
+3. Alternativa: Android Studio, abra apps/mobile/android. JDK 17, SDK 35, Gradle 8.11.1. Build APK. O wrapper foi ajustado para a versao usada pelo workflow original.
 
-## 2. Gerar APK no GitHub (sem Android Studio)
+## Conectar
 
-Crie um repositório GitHub seu, separado do Campanário Desktop. Envie o conteúdo desta pasta, incluindo `.github/workflows/android.yml`, sem tokens ou chaves. Pelo terminal, se Git estiver instalado:
+Mantenha o PC, Ollama e Tailscale ligados. O endereco HTTPS que ja funciona na porta 443 pode ser usado para testar a ponte anterior: ele mostrara a interface anterior, nao o Dark Matter do Desktop. Para o visual e a inteligencia do Desktop, inicie o Desktop e confirme que http://127.0.0.1:8770/ mostra a interface original. Essa e a porta documentada na versao 3.2.11; a opcao E pode altera-la.
 
-```
-git init
-git add .
-git commit -m "Campanario Mobile 0.1.0"
-git branch -M main
-git remote add origin https://github.com/SEU-USUARIO/SEU-REPOSITORIO.git
-git push -u origin main
-```
+Para manter a ponte anterior funcionando e publicar o Desktop separadamente na tailnet, use no PowerShell `tailscale serve --bg --https=8443 http://127.0.0.1:8770` e verifique `tailscale serve status`. Use a URL HTTPS retornada com a porta 8443 no aplicativo. Nao use Funnel nem encaminhe portas no roteador. A interface Desktop da versao 3.2.11 pode nao possuir autenticacao propria para todas as rotas: limite a tailnet exclusivamente a dispositivos autorizados e revise as permissoes antes de publicar o Desktop. Nao exponha a API publicamente. O wrapper nao adiciona autenticacao ao servidor.
 
-Na aba Actions, selecione **Android build > Run workflow**. O workflow gera um artefato ZIP `Campanario-Mobile-debug` com `app-debug.apk`. Extraia-o e instale no Android autorizando a fonte. Builds debug de runners diferentes não têm garantia de compartilhar assinatura; use-os somente para teste. Para uma instalação duradoura, prefira a release assinada abaixo. Não há APK pré-compilado neste pacote porque o ambiente de criação não possui SDK/Gradle nem acesso aos servidores de download. A compilação ainda não foi validada; o primeiro workflow é também um teste de compilação.
+O modo Desktop nao injeta JavaScript nativo privilegiado; solicita GPS e microfone quando a pagina pedir e o usuario autorizar; o seletor de arquivos usa o Android. Essas integracoes dependem das APIs do navegador e do Desktop e nao foram testadas. Camara, notificacoes remotas, patrulha geral em segundo plano e sincronizacao nova nao foram implementadas. A interface original Field continua acessivel pelo botao Field, e exige o endpoint companion real e pareamento gerado no PC; nao funciona com a ponte experimental Ollama v0.1.0. O modo Desktop, por outro lado, pode abrir a ponte anterior como pagina web.
 
-O app usa Android 8.0 ou superior (API 26). Em Ajustes, informe a URL HTTPS do Serve (sem caminho) e o token. O aplicativo não aceita HTTP. Se você quiser compilar localmente, instale JDK 17, Android SDK plataforma 35, build-tools 35.0.0 e Gradle 8.9; execute `gradle -p android :app:assembleDebug`.
+## Releases
 
-## 3. Releases assinadas e atualização no aplicativo
+Para atualizacoes permanentes, gere uma chave de assinatura unica com keytool, mantenha backup seguro fora do Git e configure secrets ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS e ANDROID_KEY_PASSWORD. A tag v0.9.1 aciona o build release assinado e publicacao de Campanario-Mobile.apk e SHA256SUMS.txt. Nao envie chaves ao repositorio. O Field original verifica releases publicas e abre a pagina para baixar a atualizacao; nao instala silenciosamente. Use a mesma chave e incremente versionCode e versionName em cada release. O debug tem identificador .dev e nao e atualizado pela release. O modo Desktop acessa os recursos web atuais do PC automaticamente; atualizacoes da parte nativa requerem novo APK.
 
-Use um repositório **público** para as releases que o app verificará (não coloque dados pessoais, documentos, tokens ou chaves no repositório). Um repo privado pode gerar APK pelo Actions, mas a atualização automática daqui não autentica em repositórios privados. Nunca embuta PAT no app. Gere uma chave de assinatura uma única vez, no PC com JDK:
+## Validacao
 
-```
-keytool -genkeypair -v -keystore campanario-release.jks -alias campanario -keyalg RSA -keysize 3072 -validity 10000
-```
-
-Guarde a chave fora do repositório e faça backup seguro. No PowerShell, para copiar o base64 ao clipboard (não publique):
-
-```
-[Convert]::ToBase64String([IO.File]::ReadAllBytes((Resolve-Path .\campanario-release.jks))) | Set-Clipboard
-```
-
-Em Settings > Secrets and variables > Actions, configure `ANDROID_KEYSTORE_BASE64`, `ANDROID_STORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. O alias do exemplo é `campanario`. Depois limpe o clipboard. Crie a primeira tag:
-
-```
-git tag v0.1.0
-git push origin v0.1.0
-```
-
-O workflow compila e publica `Campanario-Mobile.apk` se a assinatura e os testes passarem. Baixe essa release para a instalação inicial. Se instalou o debug antes, será necessário desinstalá-lo (perde dados locais) devido à diferença de assinatura. Para atualizações futuras, aumente `versionCode` e `versionName` em `android/app/build.gradle`, faça commit, crie tag correspondente e envie. Não reutilize tags. No app, preencha dono/repo em Ajustes e toque em Verificar atualização. O app consulta a release pública, exige digest SHA-256 do GitHub, verifica digest, pacote, versão e certificado do APK antes de abrir o instalador Android. Se o digest estiver indisponível, recusa a instalação automática. O Android também faz sua verificação e pede confirmação. Não há instalação silenciosa. O fluxo completo ainda requer teste em Android real.
-
-## 4. O que a versão contém
-
-- Tela inicial e navegação, histórico de chat separado por Morgana/Todd, interface em português. Personalidades provisórias próprias da ponte; não são as personalidades definitivas do Desktop.
-- API autenticada, conexão HTTPS privada via Tailscale, acesso direto ao Ollama local, resposta não streaming, limite de histórico e uma geração simultânea. Sem execução remota de comandos, sem acesso a arquivos do PC.
-- Localização sob demanda, mapa online centralizado no GPS com zoom e atribuição OpenStreetMap. O serviço de tiles recebe a área visualizada; o mapa só carrega ao toque. Sem rotas, navegação ou mapas offline. Uso individual, sem download em massa. O mapa externo compartilha coordenadas com o site aberto.
-- Patrulha inicial: registro manual de coordenadas no dispositivo, com opção de apagar. Não é o modo Patrulha do Desktop. Sem vigilância, análise de terceiros, rastreamento em segundo plano ou transmissão de GPS ao servidor.
-- Notas locais; histórico, notas e eventos ficam no armazenamento privado do WebView (ou armazenamento do navegador), não sincronizados e não criptografados individualmente. Token Android protegido por Keystore; navegador usa sessionStorage. Limpar dados/desinstalar apaga registros.
-- Verificação e instalação assistida de APKs de releases públicas, com verificações descritas acima.
-
-## 5. Integração futura
-
-Trocar a chamada interna ao Ollama por um adaptador para a API real do Campanário Desktop depois da entrega E. O contrato atual está em `API.md`. Não presumimos que a API E exista. Voz, streaming, notificações remotas, sincronização, notícias e rotinas são próximos marcos, não funcionalidades prontas.
-
-## 6. Testes e limites
-
-Execute `py -3 -m unittest discover -s tests -v`. Os testes usam um Ollama simulado e verificam a API HTTP, não a qualidade de respostas reais. `node --check android/app/src/main/assets/app.js` valida sintaxe JS. A compilação Android, assinatura de release, atualização real, GPS, rede móvel e Ollama real devem ser validados no seu ambiente. O teste adicional em Chromium foi bloqueado por política do ambiente (ERR_BLOCKED_BY_ADMINISTRATOR); não houve validação visual automatizada. A interface não é um mecanismo de segurança certificado. Mantenha a tailnet restrita aos seus dispositivos, proteja o token e não exponha o servidor publicamente.
+TESTES.txt contem os testes logicos originais. A atividade Desktop nova, build Android, assinatura, atualizacao e integracao com a opcao E ainda nao foram validados. Nenhuma alteracao no servidor Desktop foi realizada.

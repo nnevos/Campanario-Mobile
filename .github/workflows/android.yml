@@ -3,7 +3,6 @@ on:
   workflow_dispatch:
   push:
     tags: ['v*']
-  pull_request:
 permissions:
   contents: read
 jobs:
@@ -15,45 +14,46 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - uses: android-actions/setup-android@v3
-      - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
-      - run: python3 -m unittest discover -s tests -v
-      - run: node --check android/app/src/main/assets/app.js
-      - name: Build debug APK for testing
-        working-directory: android
-        run: gradle --no-daemon :app:assembleDebug
+          gradle-version: '8.11.1'
+      - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - run: node --test tests/mobile/*.test.mjs
+      - run: gradle -p apps/mobile/android --no-daemon assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: Campanario-Mobile-debug
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-      - name: Sign release
+          path: apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+      - name: Build signed release
         if: startsWith(github.ref, 'refs/tags/v')
         env:
-          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          CAMPANARIO_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
-          CAMPANARIO_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          CAMPANARIO_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        working-directory: android
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          test -n "$KEYSTORE_B64"
-          export CAMPANARIO_KEYSTORE="$RUNNER_TEMP/campanario.jks"
-          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$CAMPANARIO_KEYSTORE"
-          trap 'rm -f "$CAMPANARIO_KEYSTORE"' EXIT
-          VERSION=${GITHUB_REF_NAME#v}
-          grep -F "versionName '$VERSION'" app/build.gradle
-          gradle --no-daemon :app:assembleRelease
+          test -n "$ANDROID_KEYSTORE_BASE64"
+          export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/campanario.jks"
+          trap 'rm -f "$ANDROID_KEYSTORE_PATH"' EXIT
+          umask 077
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$ANDROID_KEYSTORE_PATH"
+          grep -F "versionName '${GITHUB_REF_NAME#v}'" apps/mobile/android/app/build.gradle
+          gradle -p apps/mobile/android --no-daemon assembleRelease
           mkdir -p dist
-          cp app/build/outputs/apk/release/app-release.apk dist/Campanario-Mobile.apk
+          cp apps/mobile/android/app/build/outputs/apk/release/app-release.apk dist/Campanario-Mobile.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose dist/Campanario-Mobile.apk
+          (cd dist && sha256sum Campanario-Mobile.apk > SHA256SUMS.txt)
       - uses: actions/upload-artifact@v4
         if: startsWith(github.ref, 'refs/tags/v')
         with:
           name: signed-release
-          path: android/dist/Campanario-Mobile.apk
+          path: dist/
   publish:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: build
@@ -64,7 +64,6 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: signed-release
-      - name: Publish signed release
-        env:
+      - env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" Campanario-Mobile.apk --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" Campanario-Mobile.apk SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes

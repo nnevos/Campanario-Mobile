@@ -1,8 +1,8 @@
-**/token.local
-**/__pycache__/
-**/.gradle/
+.gradle/
 **/build/
-**/local.properties
+**/.idea/
+local.properties
 *.jks
 *.keystore
+*.apk
 .env
