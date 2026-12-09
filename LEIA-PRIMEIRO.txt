@@ -1,0 +1,17 @@
+CAMPANARIO MOBILE 0.9.1 - PROJETO COMPLETO REVISADO
+
+1. GitHub Desktop: selecione Campanario-Mobile, Repository > Show in Explorer.
+2. Extraia TODO o ZIP nessa pasta, substituindo os arquivos. A pasta .github
+   deve ficar na raiz do repositorio, junto com apps, tools, tests e README.md.
+   Nao apague a pasta .git. Nao copie uma pasta intermediaria para dentro do repositorio.
+3. GitHub Desktop: Commit to main e Push origin.
+4. No GitHub, confirme que NativeNavigationActivity.java tem 170 linhas e que
+   o novo workflow contem a etapa Check complete navigation source.
+5. Actions > Android build > Run workflow (main). Nao reexecute um build antigo.
+6. Se o build terminar com sucesso, baixe Campanario-Mobile-debug em Artifacts.
+
+Nenhum script PowerShell e necessario. O Desktop nao deve ser substituido.
+O pacote nao inclui APK compilado. A verificacao local e sintatica e logica;
+SDK Android e Gradle indisponiveis no ambiente de revisao, sem acesso aos downloads.
+O hash em tools/navigation-source.sha256 protege contra truncamento na publicacao.
+Em futuras edicoes intencionais desse arquivo Java, atualize o hash no mesmo commit.

@@ -56,7 +56,10 @@ public final class NavigationForegroundService extends Service {
             if(locationManager==null)throw new IllegalStateException("GPS indisponivel");
             running=true;
             listener=new LocationListener(){@Override public void onLocationChanged(Location fix){uploadFix(fix);}
-                @Override public void onProviderDisabled(String provider){publish("GPS desativado",null);}};
+                @Override public void onProviderDisabled(String provider){publish("GPS desativado",null);}
+                @Override public void onProviderEnabled(String provider){}
+                @Override public void onStatusChanged(String provider,int status,Bundle extras){}
+            };
             if(locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER))
                 locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER,2000,3f,listener,Looper.getMainLooper());
             if(locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER))

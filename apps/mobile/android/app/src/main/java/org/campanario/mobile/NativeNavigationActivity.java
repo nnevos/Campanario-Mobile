@@ -96,7 +96,12 @@ public final class NativeNavigationActivity extends Activity {
                 if(cached!=null&&Math.abs(System.currentTimeMillis()-cached.getTime())<20000){acceptFix(cached,consumer);return;}
                 final LocationListener[] listener=new LocationListener[1];
                 Runnable timeout=()->{if(listener[0]!=null){lm.removeUpdates(listener[0]);listener[0]=null;text("GPS sem leitura recente");}};
-                listener[0]=new LocationListener(){@Override public void onLocationChanged(Location value){if(listener[0]!=null){lm.removeUpdates(listener[0]);listener[0]=null;main.removeCallbacks(timeout);acceptFix(value,consumer);}}};
+                listener[0]=new LocationListener(){
+                    @Override public void onLocationChanged(Location value){if(listener[0]!=null){lm.removeUpdates(listener[0]);listener[0]=null;main.removeCallbacks(timeout);acceptFix(value,consumer);}}
+                    @Override public void onStatusChanged(String provider,int status,Bundle extras){}
+                    @Override public void onProviderEnabled(String provider){}
+                    @Override public void onProviderDisabled(String provider){}
+                };
                 lm.requestLocationUpdates(provider,0,0f,listener[0],Looper.getMainLooper());main.postDelayed(timeout,12000);
             }
         }catch(SecurityException e){text("GPS sem permissao");}

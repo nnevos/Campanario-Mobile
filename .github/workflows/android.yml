@@ -10,10 +10,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Check complete navigation source
+        run: |
+          sha256sum -c tools/navigation-source.sha256
+          wc -l apps/mobile/android/app/src/main/java/org/campanario/mobile/NativeNavigationActivity.java
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
+      - name: Check Java source syntax
+        run: java tools/CheckJavaSyntax.java apps/mobile/android/app/src/main/java
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -25,8 +31,6 @@ jobs:
           gradle-version: '8.11.1'
       - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
       - run: node --test tests/mobile/*.test.mjs
-      - name: Check Java source syntax
-        run: java tools/CheckJavaSyntax.java apps/mobile/android/app/src/main/java
       - run: gradle -p apps/mobile/android --no-daemon assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:

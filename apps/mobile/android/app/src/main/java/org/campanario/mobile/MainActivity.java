@@ -19,7 +19,6 @@ import android.os.Build;
 import android.graphics.Insets;
 import android.view.WindowInsets;
 import android.view.View;
-import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -135,7 +134,7 @@ public final class MainActivity extends Activity {
         if (requestCode != GPS_PERMISSION_REQUEST) return;
         boolean granted = false;
         for (int grant : grants) if (grant == PackageManager.PERMISSION_GRANTED) granted = true;
-        if (granted) requestGps(); else gpsResult("sem_permissao", null);
+        if (granted) { lastGpsRequest = -1200; requestGps(); } else gpsResult("sem_permissao", null);
     }
     public final class LocalBridge {
         @JavascriptInterface public void openEmergencyDialer() {
